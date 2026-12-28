@@ -7,7 +7,7 @@ object AppPrefs {
 
     const val DEFAULT_DNS1 = "9.9.9.9"
     const val DEFAULT_DNS2 = "149.112.112.112"
-    const val DEFAULT_ARGS = "-s1 -o1 -Ar -o1 -At -f-1 -r1+s -As"
+    const val DEFAULT_ARGS = "-s1 -o1 -Ar -o1 -At -f-1 -r1+s -As -a1"
     const val DEFAULT_PRESET_NAME = "Универсальная"
 
     fun getDns1(context: Context): String {

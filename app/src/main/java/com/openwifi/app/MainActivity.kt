@@ -30,6 +30,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStrategyInfo: TextView
     private lateinit var tvLog: TextView
     private lateinit var btnSettings: Button
+    private lateinit var btnAutoTune: Button
+
+    @Volatile
+    private var isTuning = false
 
     private val vpnPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -51,7 +55,9 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val running = intent?.getBooleanExtra(OpenWifiVpnService.EXTRA_RUNNING, false) ?: false
             val log = intent?.getStringExtra(OpenWifiVpnService.EXTRA_LOG) ?: ""
-            updateUi(running, log)
+            if (!isTuning) {
+                updateUi(running, log)
+            }
         }
     }
 
@@ -67,8 +73,10 @@ class MainActivity : AppCompatActivity() {
         tvStrategyInfo = findViewById(R.id.tvStrategyInfo)
         tvLog = findViewById(R.id.tvLog)
         btnSettings = findViewById(R.id.btnSettings)
+        btnAutoTune = findViewById(R.id.btnAutoTune)
 
         btnPower.setOnClickListener {
+            if (isTuning) return@setOnClickListener
             if (OpenWifiVpnService.isRunning) {
                 stopVpnService()
             } else {
@@ -77,7 +85,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnSettings.setOnClickListener {
+            if (isTuning) return@setOnClickListener
             startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        btnAutoTune.setOnClickListener {
+            if (!isTuning) {
+                startAutoTune()
+            }
         }
     }
 
@@ -90,7 +105,9 @@ class MainActivity : AppCompatActivity() {
             registerReceiver(statusReceiver, filter)
         }
         refreshInfoCards()
-        updateUi(OpenWifiVpnService.isRunning, OpenWifiVpnService.lastLog)
+        if (!isTuning) {
+            updateUi(OpenWifiVpnService.isRunning, OpenWifiVpnService.lastLog)
+        }
     }
 
     override fun onPause() {
@@ -99,6 +116,47 @@ class MainActivity : AppCompatActivity() {
             unregisterReceiver(statusReceiver)
         } catch (_: Exception) {
         }
+    }
+
+    private fun startAutoTune() {
+        isTuning = true
+        if (OpenWifiVpnService.isRunning) {
+            stopVpnService()
+        }
+
+        btnAutoTune.isEnabled = false
+        btnAutoTune.text = "⏳ Идёт автоподбор..."
+        btnPower.isEnabled = false
+        btnSettings.isEnabled = false
+        tvStatus.text = "Автоподбор..."
+        tvStatus.setTextColor(Color.parseColor("#58A6FF"))
+        tvHint.text = "Тестируем DNS и стратегии под вашего провайдера"
+
+        Thread {
+            // Give VPN a moment to fully stop if it was running
+            Thread.sleep(400)
+            val result = AutoTuner.run(this) { msg ->
+                runOnUiThread {
+                    tvLog.text = msg
+                }
+            }
+            runOnUiThread {
+                isTuning = false
+                btnAutoTune.isEnabled = true
+                btnAutoTune.text = "⚡ Автоподбор DNS и стратегии"
+                btnPower.isEnabled = true
+                btnSettings.isEnabled = true
+                refreshInfoCards()
+                tvLog.text = result.summary
+                if (result.success) {
+                    Toast.makeText(this, "Подобрано! Подключаем OpenWIFI...", Toast.LENGTH_SHORT).show()
+                    checkPermissionsAndStart()
+                } else {
+                    updateUi(false, result.summary)
+                    Toast.makeText(this, "Не удалось подтвердить обход автоматически", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
     }
 
     private fun refreshInfoCards() {

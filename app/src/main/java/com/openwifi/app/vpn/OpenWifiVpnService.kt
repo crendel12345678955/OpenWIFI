@@ -88,7 +88,6 @@ class OpenWifiVpnService : VpnService() {
                 pb.redirectErrorStream(true)
                 ciadpiProcess = pb.start()
 
-                // Wait until local SOCKS5 proxy is listening
                 var ready = false
                 for (attempt in 1..25) {
                     if (ciadpiProcess?.isAlive != true) {
@@ -125,7 +124,6 @@ class OpenWifiVpnService : VpnService() {
                     try {
                         builder.addDnsServer(dns2)
                     } catch (_: Exception) {
-                        // Ignore invalid secondary DNS
                     }
                 }
 
@@ -134,7 +132,6 @@ class OpenWifiVpnService : VpnService() {
                     builder.addRoute("::", 0)
                 }
 
-                // Exclude OpenWIFI itself so ciadpi does not loop into the VPN
                 try {
                     builder.addDisallowedApplication(packageName)
                 } catch (_: Exception) {

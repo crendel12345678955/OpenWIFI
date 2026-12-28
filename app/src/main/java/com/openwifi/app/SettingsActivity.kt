@@ -22,7 +22,6 @@ class SettingsActivity : AppCompatActivity() {
         val swIpv6 = findViewById<SwitchCompat>(R.id.swIpv6)
         val btnSave = findViewById<Button>(R.id.btnSave)
 
-        // Load saved values
         etDns1.setText(AppPrefs.getDns1(this))
         etDns2.setText(AppPrefs.getDns2(this))
         etCmdArgs.setText(AppPrefs.getCmdArgs(this))
@@ -60,19 +59,19 @@ class SettingsActivity : AppCompatActivity() {
         // DPI Strategy Presets
         findViewById<Button>(R.id.btnPresetUniversal).setOnClickListener {
             selectedPresetName = "Универсальная"
-            etCmdArgs.setText("-s1 -o1 -Ar -o1 -At -f-1 -r1+s -As")
+            etCmdArgs.setText("-s1 -o1 -Ar -o1 -At -f-1 -r1+s -As -a1")
         }
         findViewById<Button>(R.id.btnPresetYoutube).setOnClickListener {
             selectedPresetName = "YouTube / Discord"
-            etCmdArgs.setText("-o1 -o25+s -T3 -At -f-1 -r1+s -As -s1 -o1+s -s-1")
+            etCmdArgs.setText("-o1 -o25+s -T3 -At -f-1 -r1+s -As -a1")
         }
         findViewById<Button>(R.id.btnPresetDisorder).setOnClickListener {
             selectedPresetName = "Агрессивная"
-            etCmdArgs.setText("-d1 -o1 -f-1 -t3 -r1+s")
+            etCmdArgs.setText("-d1 -s1 -o1 -r1+s -f-1 -t3 -a1")
         }
         findViewById<Button>(R.id.btnPresetTls).setOnClickListener {
             selectedPresetName = "TLS Split"
-            etCmdArgs.setText("-s1 -r1+s")
+            etCmdArgs.setText("-s1 -r1+s -a1")
         }
 
         btnSave.setOnClickListener {
