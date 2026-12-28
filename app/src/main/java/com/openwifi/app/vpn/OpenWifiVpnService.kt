@@ -216,7 +216,7 @@ class OpenWifiVpnService : VpnService() {
     }
 
     private fun splitArgs(raw: String): List<String> {
-        return raw.trim().split(Regex("\s+")).filter { it.isNotEmpty() }
+        return raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     }
 
     private fun createNotificationChannel() {
